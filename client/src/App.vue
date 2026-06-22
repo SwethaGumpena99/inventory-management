@@ -79,19 +79,17 @@
         </router-link>
       </nav>
 
-      <!-- Toggle button -->
-      <button class="sidebar-toggle" @click="toggleSidebar" :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
-        <!-- Chevron left when expanded, chevron right when collapsed -->
-        <svg v-if="!sidebarCollapsed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-        <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 18 15 12 9 6"/>
-        </svg>
-      </button>
-
-      <!-- Footer: LanguageSwitcher + ProfileMenu -->
+      <!-- Footer: toggle + LanguageSwitcher + ProfileMenu -->
       <div class="sidebar-footer">
+        <button class="sidebar-toggle" @click="toggleSidebar" :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+          <!-- Chevron left when expanded, chevron right when collapsed -->
+          <svg v-if="!sidebarCollapsed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
         <LanguageSwitcher />
         <ProfileMenu
           @show-profile-details="showProfileDetails = true"
@@ -280,7 +278,7 @@ body {
   display: flex;
   flex-direction: column;
   z-index: 100;
-  overflow: hidden;
+  overflow: visible; /* allow footer dropdowns to escape the sidebar */
   transition: width 0.25s ease;
   flex-shrink: 0;
 }
@@ -331,7 +329,7 @@ body {
   flex-direction: column;
   gap: 0.125rem;
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: clip; /* clip nav labels during collapse without creating a new stacking context */
 }
 
 .nav-link {
@@ -371,8 +369,9 @@ body {
 
 /* ── Toggle ── */
 .sidebar-toggle {
-  margin: 0.5rem;
-  padding: 0.5rem;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: none;
   border-radius: 6px;
   background: #1e293b;
@@ -382,6 +381,7 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  align-self: flex-start;
   transition: background 0.15s, color 0.15s;
 }
 
@@ -641,5 +641,78 @@ tbody tr:hover {
   border-radius: 8px;
   margin: 1rem 0;
   font-size: 0.938rem;
+}
+
+/* ── Dark sidebar overrides for footer components ── */
+/* Use !important to override scoped [data-v-xxx] styles from child components */
+.sidebar-footer .language-button {
+  background: transparent !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+  width: 100%;
+  justify-content: flex-start;
+}
+.sidebar-footer .language-button:hover {
+  background: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f1f5f9 !important;
+}
+.sidebar-footer .language-button .globe-icon {
+  color: #64748b;
+}
+.sidebar-footer .language-button .chevron {
+  color: #64748b;
+}
+
+.sidebar-footer .profile-button {
+  background: transparent !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+  width: 100%;
+  justify-content: flex-start;
+}
+.sidebar-footer .profile-button:hover {
+  background: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f1f5f9 !important;
+}
+.sidebar-footer .profile-button .profile-name {
+  color: #f1f5f9;
+}
+
+/* Expanded sidebar: footer dropdowns open upward so they don't go off-screen */
+.sidebar-footer .language-switcher .dropdown-menu,
+.sidebar-footer .profile-menu .dropdown-menu {
+  top: auto !important;
+  bottom: calc(100% + 0.5rem) !important;
+}
+
+/* Collapsed sidebar: hide text labels and chevrons, center icons */
+.sidebar.collapsed .sidebar-footer .language-button .language-label,
+.sidebar.collapsed .sidebar-footer .language-button .chevron,
+.sidebar.collapsed .sidebar-footer .profile-button .profile-name,
+.sidebar.collapsed .sidebar-footer .profile-button .chevron {
+  display: none !important;
+}
+.sidebar.collapsed .sidebar-footer .language-button,
+.sidebar.collapsed .sidebar-footer .profile-button {
+  justify-content: center !important;
+  padding: 0 !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  align-self: center !important;
+  border-color: transparent !important;
+}
+.sidebar.collapsed .sidebar-footer .language-button:hover,
+.sidebar.collapsed .sidebar-footer .profile-button:hover {
+  background: #1e293b !important;
+  border-color: transparent !important;
+}
+
+/* Collapsed sidebar: no room for dropdowns — disable them */
+.sidebar.collapsed .sidebar-footer .language-switcher .dropdown-menu,
+.sidebar.collapsed .sidebar-footer .profile-menu .dropdown-menu {
+  display: none !important;
 }
 </style>

@@ -387,6 +387,52 @@ def get_restocking_orders():
     return mock_data.restocking_orders
 
 
+# --- Task models ---
+
+class Task(BaseModel):
+    id: str
+    title: str
+    status: str
+    created_at: str
+
+class CreateTaskRequest(BaseModel):
+    title: str
+
+# --- Task endpoints ---
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """Return all tasks."""
+    return mock_data.tasks
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(payload: CreateTaskRequest):
+    """Create a new task."""
+    new_id = f"task-{len(mock_data.tasks) + 1}"
+    now = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S")
+    task = {"id": new_id, "title": payload.title, "status": "pending", "created_at": now}
+    mock_data.tasks.append(task)
+    return task
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: str):
+    """Delete a task by ID."""
+    task = next((t for t in mock_data.tasks if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    mock_data.tasks.remove(task)
+    return {"message": "Task deleted"}
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Toggle a task's status between pending and completed."""
+    task = next((t for t in mock_data.tasks if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    task["status"] = "completed" if task["status"] == "pending" else "pending"
+    return task
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8001)

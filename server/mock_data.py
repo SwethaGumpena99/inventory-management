@@ -39,5 +39,12 @@ purchase_orders = load_json_file('purchase_orders.json')
 # Intentionally not backed by a JSON file — resets on server restart (demo behaviour).
 restocking_orders = []
 
+# In-memory store for tasks. Seeded with a few demo tasks so the UI isn't empty.
+tasks = [
+    {"id": "task-1", "title": "Review low-stock items", "status": "pending", "created_at": "2025-09-01T08:00:00"},
+    {"id": "task-2", "title": "Approve Q4 restocking order", "status": "pending", "created_at": "2025-09-02T09:30:00"},
+    {"id": "task-3", "title": "Update supplier lead times", "status": "completed", "created_at": "2025-09-03T10:00:00"},
+]
+
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data
